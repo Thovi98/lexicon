@@ -2,6 +2,28 @@
 
 ## master - CURRENT
 
+## 3.11.7 - 26/10/2022
+### Modified
+* Fix `easyname` provider (update action) (#1442)
+
+## 3.11.6 - 11/10/2022
+### Modified
+* Fix `hetzner` provider with large list of entries (#1389)
+
+## 3.11.5 - 10/10/2022
+### Modified
+* Fix upsertRecordSet in `yandex` provider (#1423)
+
+## 3.11.4 - 11/08/2022
+### Modified
+* Better management of domain zone id in `yandex` provider (#1338)
+* Fix create record action on `glesys` provider (#1356)
+* Fix create multiple TXT records for the same name in `azure` provider (#1359)
+
+## 3.11.3 - 21/06/2022
+### Added
+* Add `porkbun` provider (#1283)
+
 ## 3.11.2 - 16/05/2022
 ### Changed
 * Add support of record update without an identifier in `yandex` provider (#1253)
