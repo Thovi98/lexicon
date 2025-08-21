@@ -2,8 +2,6 @@
 Providers available
 -------------------
 
-The following Lexicon providers are available:
-
 .. include:: ../README.rst
     :start-after: tag: providers-table-begin
     :end-before: tag: providers-table-end
@@ -13,6 +11,9 @@ List of options
 
 .. _aliyun:
 .. include:: providers/aliyun.rst
+
+.. _arvancloud:
+.. include:: providers/arvancloud.rst
 
 .. _aurora:
 .. include:: providers/aurora.rst
@@ -38,6 +39,9 @@ List of options
 .. _ddns:
 .. include:: providers/ddns.rst
 
+.. _devnomads:
+.. include:: providers/devnomads.rst
+
 .. _digitalocean:
 .. include:: providers/digitalocean.rst
 
@@ -59,8 +63,14 @@ List of options
 .. _dnspod:
 .. include:: providers/dnspod.rst
 
+.. _dnsservices:
+.. include:: providers/dnsservices.rst
+
 .. _dreamhost:
 .. include:: providers/dreamhost.rst
+
+.. _duckdns:
+.. include:: providers/duckdns.rst
 
 .. _dynu:
 .. include:: providers/dynu.rst
@@ -76,6 +86,9 @@ List of options
 
 .. _exoscale:
 .. include:: providers/exoscale.rst
+
+.. _flexibleengine:
+.. include:: providers/flexibleengine.rst
 
 .. _gandi:
 .. include:: providers/gandi.rst
@@ -121,6 +134,9 @@ List of options
 
 .. _inwx:
 .. include:: providers/inwx.rst
+
+.. _ionos:
+.. include:: providers/ionos.rst
 
 .. _joker:
 .. include:: providers/joker.rst
@@ -191,6 +207,9 @@ List of options
 .. _powerdns:
 .. include:: providers/powerdns.rst
 
+.. _qcloud:
+.. include:: providers/qcloud.rst
+
 .. _rackspace:
 .. include:: providers/rackspace.rst
 
@@ -199,6 +218,9 @@ List of options
 
 .. _rcodezero:
 .. include:: providers/rcodezero.rst
+
+.. _regfish:
+.. include:: providers/regfish.rst
 
 .. _route53:
 .. include:: providers/route53.rst
@@ -209,8 +231,14 @@ List of options
 .. _sakuracloud:
 .. include:: providers/sakuracloud.rst
 
+.. _scaleway:
+.. include:: providers/scaleway.rst
+
 .. _softlayer:
 .. include:: providers/softlayer.rst
+
+.. _timeweb:
+.. include:: providers/timeweb.rst
 
 .. _transip:
 .. include:: providers/transip.rst
@@ -227,8 +255,8 @@ List of options
 .. _vultr:
 .. include:: providers/vultr.rst
 
-.. _webgo:
-.. include:: providers/webgo.rst
+.. _wedos:
+.. include:: providers/wedos.rst
 
 .. _yandex:
 .. include:: providers/yandex.rst

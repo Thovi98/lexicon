@@ -2,69 +2,232 @@
 
 ## master - CURRENT
 
+## 3.21.1 - 28/04/2025
+### Modified
+* Make provider `dynu` able to work not only with the root domain of a zone (#31)
+* Remove the usage of a deprecated function of beautifulsoup (#29)
+
+## 3.21.0 - 08/04/2025
+### Added
+* Add `devnomads` provider (#19)
+* Add `scaleway` provider (#21)
+
+### Modified
+* In `ionos` provider, authentication is not required
+  when using automatic detection of registrar (#22)
+* In `hover` provider, prevent to send empty bodies in requests
+  that would be refused by the API (#26)
+
+### Removed
+* Remove `webgo` provider (#20)
+
+## 3.20.1 - 19/12/2024
+### Modified
+* Setup Docker entrypoint to run Lexicon by default
+
+## 3.20.0 - 12/12/2024
+### Modified
+* Fix Docker build & migrate image to Github Container registry
+
+## 3.19.0 - 06/12/2024
+### Added
+* Add `regfish` provider (analogj/lexicon#2102)
+* Add `ionos` provider (analogj/lexicon#2127)
+* Add support of Python 3.13
+
+### Modified 
+* Migrate build tooling from poetry to uv
+* Provider `porkbun` now use the new API exposed by the DNS provider (analogj/lexicon#2069)
+
+### Removed
+* Drop support of Python 3.8
+
+## 3.18.0 - 22/08/2024
+### Added
+* Add `timeweb` provider (analogj/lexicon#1850)
+* Add `qcloud` provider (analogj/lexicon#1824)
+
+### Modified
+* Update cloudflare documentation regarding the zoneID (analogj/lexicon#1783)
+* Add support of personal access tokens (PATs) in `gandi` provider (analogj/lexicon#1987)
+* Prevent invalid TTL values and proper behavior with subdomains in `godaddy` provider (analogj/lexicon#1834)
+
+## 3.17.0 - 06/11/2023
+### Added
+* New method to determine the actual zone name for a given FQDN. Historically it was an extraction
+  of the second-level domain given well-known TLDs (eg., `domain.net` for `www.domain.net`) using
+  `tldextract`, and usage of `--delegated` option to enforce a specific zone name that is useful for
+  third-level domains hosted on a specific zone (eg., sub-zone `sub.domain.net` delegated from zone
+  `domain.net`).
+  It is now possible to use the `--resolve-zone-name` flag on Lexicon client to trigger an actual
+  resolution of the zone name from a given FQDN using live DNS servers by leveraging `dnspython`
+  utilities. Most of the time this makes `--delegated` useless, since Lexicon will be able to guess
+  the correct zone name.
+
+## 3.16.1 - 18/10/2023
+### Added
+* Add support to Python 3.12.
+
+### Modified
+* Support older versions of requests (<2.27.0) in `ovh` provider.
+
+## 3.16.0 - 14/10/2023
+### Removed
+* Drop support for Python 3.7
+
+## 3.15.1 - 13/10/2023
+### Modified
+* Protect `ovh` provider against invalid response bodies
+  that are returned sometimes by OVH APIs.
+* Fix filtering by record content in `godaddy` provider.
+
+## 3.15.0 - 30/09/2023
+### Added
+* Add `pyotp` Python dependency in Lexicon to help implementing OTP (one-time password)
+  on providers whose API supports this kind of authentication.
+* Add OTP support on `hover` provider, with a new flag named `--auth-totp-secret`.
+* Add type marker `py.typed` to inform types checkers about availability of type
+  annotations in Lexicon codebase.
+
+### Modified
+* Fix and modernize ReadTheDoc documentation build.
+* Better error management and resource cleanup when `Client` is used as a context manager.
+
+### Removed
+* Stop using `cryptography` in providers where only hashing is needed.
+
+## 3.14.1 - 13/08/2023
+### Added
+* Add back declared support to Python 3.7 for few cycles
+
+## 3.14.0 - 13/08/2023
+### Added
+* New way to invoke Lexicon as a library: ``lexicon.client.Client`` becomes a context manager.
+  When invoked with the `with` keyword, it will provide an operation object that embeds the
+  target provider fully authenticated (``authenticate`` method called on the Provider).
+  This operation object gives access to four methods: ``create_record``, ``update_record``,
+  ``delete_record`` and ``list_records``. These methods can be invoked instead of the old
+  ``execute`` method to execute a specific action on the DNS zone. In this case, ``type``,
+  ``name``, ``content`` fields do not need to be set in the config anymore, since they are
+  passed directly as arguments to the new methods. Upon context manager closing, the ``cleanup``
+  method defined in the Provider is ensured to be called. See the README file of the project
+  for an example of how to use this new approach.
+* Python warnings are emitted from the code to alert about the deprecations listed below.
+
+### Modified
+* Former ``NAMESERVER_DOMAIN`` variable and ``provider_parser`` function that had to be defined
+  in each provider module are respectively migrated to ``get_nameservers``
+  and ``configure_parser`` static methods in each Provider class. They are defined as abstract
+  in the interface and must be implemented in the concrete classes.
+* Former private methods ``_create_record``, ``_modify_record``, ``_delete_record``
+  and ``_list_records`` are migrated to their public counterpart ``create_record``,
+  ``modify_record``, ``delete_record`` and ``list_records`` in each Provider class. These are
+  the new abstract methods for each action that need to be implemented.
+* Method ``lexicon.client.Client.execute`` is deprecated and will be removed in Lexicon 4.
+* Package ``lexicon.providers``, containing the actual provider implementations, is migrated to
+  ``lexicon._private.providers``. The provider implementations are not supposed to be used
+  directly, please use ``lexicon.client.Client`` instead with the new methods described above.
+  Package ``lexicon.providers`` stubs to ``lexicon._private.providers`` to ease the migration
+  path, but it is deprecated and will be removed in Lexicon 4.
+* Module ``lexicon.providers.base``, that contains the Provider interface to implement, is
+  migrated to module ``lexicon.interfaces``. Module ``lexicon.providers.base`` stubs
+  to ``lexicon.interfaces`` to ease the migration path, but it is deprecated and will be removed
+  in Lexicon 4.
+* Modules ``lexicon.cli``, ``lexicon.parser`` and ``lexicon.discovery`` are migrated to the
+  private package ``lexicon._private`` as they are not part of the public API. Old modules
+  stubs to the new modules in the private package ``lexicon._private`` to ease the migration path,
+  but it is deprecated and will be removed in Lexicon 4.
+* Update documentation, in particular the developer guide, to take into account the new
+  architecture of the code to implement a new Provider.
+* Functional codebase in ``/lexicon`` folder is moved in ``/src/lexicon`` folder to comply with
+  modern Python project layouts. Tests are migrated to ``/tests`` folder.
+
+### Removed
+* Drop support for Python 3.7
+
+## 3.13.0 - 07/08/2023
+### Added
+* Add `wedos` provider (analogj/lexicon#1675)
+
+### Modified
+* Proper handling off authentication errors on `easydns` provider (analogj/lexicon#1674)
+* Allow management of pending (non-active) domains in `cloudflare` provider (analogj/lexicon#1659)
+
+## 3.12.0 - 11/06/2023
+### Added
+* Add `duckdns` provider (experimental support) (analogj/lexicon#1533)
+* Add `dnsservices` provider (analogj/lexicon#1603)
+* Add `flexibleengine` provider (analogj/lexicon#1600)
+* Official support for Python 3.11
+
+### Modified
+* Upgrade API version used for `azure` provider (analogj/lexicon#1606)
+* Various fixes for documentation (analogj/lexicon#1488 analogj/lexicon#1458 analogj/lexicon#1601 analogj/lexicon#1605)
+* Fix check for extra dependencies (analogj/lexicon#1568)
+
 ## 3.11.7 - 26/10/2022
 ### Modified
-* Fix `easyname` provider (update action) (#1442)
+* Fix `easyname` provider (update action) (analogj/lexicon#1442)
 
 ## 3.11.6 - 11/10/2022
 ### Modified
-* Fix `hetzner` provider with large list of entries (#1389)
+* Fix `hetzner` provider with large list of entries (analogj/lexicon#1389)
 
 ## 3.11.5 - 10/10/2022
 ### Modified
-* Fix upsertRecordSet in `yandex` provider (#1423)
+* Fix upsertRecordSet in `yandex` provider (analogj/lexicon#1423)
 
 ## 3.11.4 - 11/08/2022
 ### Modified
-* Better management of domain zone id in `yandex` provider (#1338)
-* Fix create record action on `glesys` provider (#1356)
-* Fix create multiple TXT records for the same name in `azure` provider (#1359)
+* Better management of domain zone id in `yandex` provider (analogj/lexicon#1338)
+* Fix create record action on `glesys` provider (analogj/lexicon#1356)
+* Fix create multiple TXT records for the same name in `azure` provider (analogj/lexicon#1359)
 
 ## 3.11.3 - 21/06/2022
 ### Added
-* Add `porkbun` provider (#1283)
+* Add `porkbun` provider (analogj/lexicon#1283)
 
 ## 3.11.2 - 16/05/2022
 ### Changed
-* Add support of record update without an identifier in `yandex` provider (#1253)
+* Add support of record update without an identifier in `yandex` provider (analogj/lexicon#1253)
 
 ## 3.11.1 - 15/05/2022
 ### Modified
-* Improve the Oracle Cloud DNS (`oci`) provider on the authentication mechanism (#1251)
-* Add API documentation to Oracle Cloud DNS (#1247)
+* Improve the Oracle Cloud DNS (`oci`) provider on the authentication mechanism (analogj/lexicon#1251)
+* Add API documentation to Oracle Cloud DNS (analogj/lexicon#1247)
 
 ## 3.11.0 - 06/05/2022
 ### Added
-* Add `namecom` provider (#1212)
+* Add `namecom` provider (analogj/lexicon#1212)
 
 ### Modified
-* Fix TLD with two parts for `namecheap` provider (#1237)
-* Fix `entity__name` parsing in `easyname` provider (#1230)
+* Fix TLD with two parts for `namecheap` provider (analogj/lexicon#1237)
+* Fix `entity__name` parsing in `easyname` provider (analogj/lexicon#1230)
 
 ## 3.10.0 - 01/05/2022
 ### Added
 * Add `--zone-id` CLI flag for `route53` provider
-* Add `yandexcloud` provider dedicated to Yandex Cloud solution (#1213)
+* Add `yandexcloud` provider dedicated to Yandex Cloud solution (analogj/lexicon#1213)
 
 ### Modified
 * Improve documentation with auto-generation
-* Clarify that `yandex` provider supports Yandex PDD only (#1211)
+* Clarify that `yandex` provider supports Yandex PDD only (analogj/lexicon#1211)
 * Use UUIDs in `aliyun` provider to avoid nonce collisions
 
 ## 3.9.5 - 18/04/2022
 ### Added
-* Add `misaka` provider (#1205 #556)
+* Add `misaka` provider (analogj/lexicon#1205 analogj/lexicon#556)
 
 ### Modified
-* Fix `yandex` provider for MX/SRV records (#1201)
-* Fix `joker` provider by using POST requests instead of GET (#1201)
+* Fix `yandex` provider for MX/SRV records (analogj/lexicon#1201)
+* Fix `joker` provider by using POST requests instead of GET (analogj/lexicon#1201)
 
 ## 3.9.4 - 14/02/2022
 ### Added
-* Add `webgo` provider (#1102)
+* Add `webgo` provider (analogj/lexicon#1102)
 
 ### Modified
-* Extend possible record types list for `dreamhost` provider (#1110)
+* Extend possible record types list for `dreamhost` provider (analogj/lexicon#1110)
 
 ## 3.9.3 - 27/01/2022
 ### Modified
@@ -88,23 +251,23 @@
 
 ## 3.8.4 - 28/12/2021
 ### Added
-* Add the Value Domain provider (#1018)
+* Add the Value Domain provider (analogj/lexicon#1018)
 
 ### Modified
 * Fix issue on the GoDaddy provider for update actions
 
 ## 3.8.3 - 12/11/2021
 ### Modified
-* Fix `plesk` provider (#1004)
-* Update nameservers in `namecheap` provider (#911)
+* Fix `plesk` provider (analogj/lexicon#1004)
+* Update nameservers in `namecheap` provider (analogj/lexicon#911)
 
 ## 3.8.2 - 03/11/2021
 ### Modified
-* Fix `dreamhost` provider since deprecated API endpoints are removed (#998)
+* Fix `dreamhost` provider since deprecated API endpoints are removed (analogj/lexicon#998)
 
 ## 3.8.1 - 15/10/2021
 ### Modified
-* Fix `rackspace` provider by not sending a body request for `GET` requests (#989)
+* Fix `rackspace` provider by not sending a body request for `GET` requests (analogj/lexicon#989)
 
 ## 3.8.0 - 04/10/2021
 ### Modified
@@ -123,16 +286,16 @@
 ## 3.7.0 - 09/08/2021
 ### Added
 * Add the Vercel provider (formerly known as Zeit)
-* Add the Oracle Cloud Infrastructure (OCI) DNS provider (#860)
+* Add the Oracle Cloud Infrastructure (OCI) DNS provider (analogj/lexicon#860)
 
 ### Modified
 * Keep old Zeit provider for compatibility purpose with deprecation notices
-* Support multiple domain statuses for Joker provider (#880)
+* Support multiple domain statuses for Joker provider (analogj/lexicon#880)
 
 ## 3.6.1 - 27/06/2021
 ### Modified
 * Support deprecated `method_whitelist` parameter in urllib3.util.retry.Retry for urllib3<1.26
-* Fix support of registered domains for INWX provider (#828)
+* Fix support of registered domains for INWX provider (analogj/lexicon#828)
 * Update `mypy` and use external types modules
 
 ## 3.6.0 - 02/05/2021
@@ -156,27 +319,27 @@
 
 ## 3.5.6 - 28/03/2021
 ### Modified
-* Migrate Vultr provider to the V2 API (#770)
+* Migrate Vultr provider to the V2 API (analogj/lexicon#770)
 
 ## 3.5.5 - 20/03/2021
 ### Added
-* Add the Mythic Beasts provider (#739)
-* Add the Infomaniak provider (#685 #762)
+* Add the Mythic Beasts provider (analogj/lexicon#739)
+* Add the Infomaniak provider (analogj/lexicon#685 analogj/lexicon#762)
 
 ### Changed
-* Improve dev tooling (#761)
+* Improve dev tooling (analogj/lexicon#761)
 
 ## 3.5.4 - 17/03/2021
 ### Changed
 * Support both `tldextract` 2.x and 3.x
 * Upgrade third-party dependencies
-* Validate PowerDNS provider parameters (#755)
-* Support dnspython>=2.1 for `localzone` provider (#760)
-* Update Mythic Beasts documentation (#693)
+* Validate PowerDNS provider parameters (analogj/lexicon#755)
+* Support dnspython>=2.1 for `localzone` provider (analogj/lexicon#760)
+* Update Mythic Beasts documentation (analogj/lexicon#693)
 * Fix documentation build and publication
 
 ### Deleted
-* Remove `mock` and `nose` dependencies (#706)
+* Remove `mock` and `nose` dependencies (analogj/lexicon#706)
 
 ## 3.5.3 - 02/01/2021
 ### Modified
@@ -202,13 +365,13 @@
 
 ## 3.4.5 - 02/11/2020
 ### Added
-* Add pagination support to Google Cloud DNS provider (#577)
+* Add pagination support to Google Cloud DNS provider (analogj/lexicon#577)
 * Add official support to Python 3.9
-* Add SSHFP record support to CloudFlare provider (library only) (#612)
+* Add SSHFP record support to CloudFlare provider (library only) (analogj/lexicon#612)
 
 ### Modified
-* Fix create/update operations when CAA records are presents in GoDaddy provider (#545)
-* Fix Hover provider with new authentication URL (#618)
+* Fix create/update operations when CAA records are presents in GoDaddy provider (analogj/lexicon#545)
+* Fix Hover provider with new authentication URL (analogj/lexicon#618)
 
 ## 3.4.4 - 25/10/2020
 ### Modified
